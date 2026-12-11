@@ -1,0 +1,25 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.tenebrae",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-31337",
+  "category": "Init",
+  "parameters": {
+    "tight": 56.089763641357422,
+    "gain": 26.5,
+    "bass": 0.679999649524689,
+    "mid": 4.489999771118164,
+    "treble": -1.880000352859497,
+    "level": 6.589999198913574,
+    "mix": 75.099998474121094,
+    "voicing": 0.0,
+    "bright": 0.0,
+    "toneVoice": 2.0,
+    "presence": -7.260000228881836,
+    "gateThreshold": -24.280000686645508,
+    "gateAttack": 1.526636481285095,
+    "gateHold": 497.0,
+    "gateRelease": 8.070157051086426,
+    "gateOn": 1.0
+  }
+}

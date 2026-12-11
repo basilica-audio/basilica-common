@@ -1,0 +1,28 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.seraph",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus seeded-11",
+  "category": "Init",
+  "parameters": {
+    "deEss": 24.0,
+    "deEssFreq": 4400.2314453125,
+    "deEssListen": 0.0,
+    "deEssWidth": 7.5,
+    "air": 4.729999542236328,
+    "comp": 84.700004577636719,
+    "double": 8.5,
+    "doubleDetune": 24.102867126464844,
+    "doubleWidth": 10.40000057220459,
+    "mix": 21.399999618530273,
+    "output": 13.809999465942383,
+    "doubleMode": 1.0,
+    "doubleHumanize": 35.900001525878906,
+    "doubleFormant": 0.0,
+    "deEssLink": 1.0,
+    "deEssKnee": 7.700000286102295,
+    "deEssLookahead": 0.800000011920929,
+    "airFreq": 1.0,
+    "compLink": 1.0
+  }
+}

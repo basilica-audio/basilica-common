@@ -1,0 +1,26 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.nave",
+  "pluginVersion": "0.3.1",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "loCut": 20.000001907348633,
+    "hiCut": 2000.0,
+    "irBlend": 0.0,
+    "micDistance": 0.0,
+    "mix": 0.0,
+    "level": -24.0,
+    "blendMode": 0.0,
+    "alignMode": 0.0,
+    "irBTrim": -24.0,
+    "irBPolarity": 0.0,
+    "irBDelay": -5.0,
+    "irGainMode": 0.0,
+    "irAMinPhase": 0.0,
+    "irBMinPhase": 0.0,
+    "distanceAir": 0.0,
+    "loCutSlope": 0.0,
+    "hiCutSlope": 0.0
+  }
+}

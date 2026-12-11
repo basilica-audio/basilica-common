@@ -1,0 +1,27 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.firmament",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "width": 200.0,
+    "bassMonoFreq": 600.0,
+    "output": 23.999998092651367,
+    "lowWidth": 200.0,
+    "autoMonoSafety": 1.0,
+    "haasEnabled": 1.0,
+    "haasTimeMs": 40.0,
+    "autoMonoSafetyFloorDb": -5.364418029785156e-7,
+    "autoMonoSafetyMultiband": 1.0,
+    "decorrelateEnabled": 1.0,
+    "decorrelateAmount": 100.0,
+    "decorrelateMode": 2.0,
+    "bassMonoMode": 2.0,
+    "highSplitFreq": 8000.0,
+    "highWidth": 200.0,
+    "safetyMode": 1.0,
+    "widthComp": 1.0,
+    "monoAudition": 1.0
+  }
+}

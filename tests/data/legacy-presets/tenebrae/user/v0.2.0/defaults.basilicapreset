@@ -1,0 +1,25 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.tenebrae",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus defaults",
+  "category": "Init",
+  "parameters": {
+    "tight": 89.999992370605469,
+    "gain": 24.0,
+    "bass": -3.352761268615723e-7,
+    "mid": -3.352761268615723e-7,
+    "treble": -3.352761268615723e-7,
+    "level": -5.364418029785156e-7,
+    "mix": 100.0,
+    "voicing": 0.0,
+    "bright": 0.0,
+    "toneVoice": 0.0,
+    "presence": -2.682209014892578e-7,
+    "gateThreshold": -48.0,
+    "gateAttack": 1.0,
+    "gateHold": 20.0,
+    "gateRelease": 149.999893188476562,
+    "gateOn": 1.0
+  }
+}

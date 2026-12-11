@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.silentium",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "threshold": -80.0,
+    "attack": 0.0,
+    "hold": 0.0,
+    "release": 5.0,
+    "range": -80.0,
+    "lookahead": 0.0,
+    "scHighpass": 20.000001907348633,
+    "scLowpass": 1000.0,
+    "knee": 0.0,
+    "duck": 0.0,
+    "listen": 0.0
+  }
+}

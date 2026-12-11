@@ -1,0 +1,26 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.silentium",
+  "pluginVersion": "0.4.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "threshold": -40.0,
+    "attack": 3.129999876022339,
+    "hold": 125.0,
+    "release": 50.000007629394531,
+    "range": -40.0,
+    "lookahead": 10.0,
+    "scHighpass": 100.0,
+    "scLowpass": 4000.000732421875,
+    "knee": 12.0,
+    "duck": 1.0,
+    "listen": 1.0,
+    "ratio": 4.360000133514404,
+    "hysteresis": 6.0,
+    "detector": 0.0,
+    "scSlope": 0.0,
+    "smoothOpen": 1.0,
+    "releaseShape": 0.0
+  }
+}

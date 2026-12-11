@@ -1,0 +1,31 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "decay": 10.0,
+    "preDelay": 250.0,
+    "damping": 20000.0,
+    "width": 200.0,
+    "mix": 100.0,
+    "output": 23.999998092651367,
+    "space": 2.0,
+    "earlyLateBalance": 100.0,
+    "modulation": 100.0,
+    "freeze": 1.0,
+    "size": 100.0,
+    "bassDecay": 175.0,
+    "engineMode": 2.0,
+    "tailModMode": 2.0,
+    "tailModDepth": 100.0,
+    "tailModRate": 400.0,
+    "bloomAmount": 100.0,
+    "lowCut": 1999.9996337890625,
+    "highCut": 20000.0,
+    "duckAmount": 100.0,
+    "duckAttack": 200.0,
+    "duckRelease": 2000.0
+  }
+}

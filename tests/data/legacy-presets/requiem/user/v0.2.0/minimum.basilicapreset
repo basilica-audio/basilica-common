@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "decay": 0.100000001490116,
+    "preDelay": 0.0,
+    "damping": 500.000091552734375,
+    "width": 0.0,
+    "mix": 0.0,
+    "output": -24.0,
+    "space": 0.0,
+    "earlyLateBalance": 0.0,
+    "modulation": 0.0,
+    "freeze": 0.0,
+    "size": 0.0,
+    "bassDecay": 25.0
+  }
+}

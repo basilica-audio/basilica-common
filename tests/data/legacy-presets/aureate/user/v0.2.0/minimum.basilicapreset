@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.aureate",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "drive": 0.0,
+    "warmth": 0.0,
+    "tone": -100.0,
+    "mix": 0.0,
+    "output": -24.0,
+    "bias": -100.0,
+    "wow": 0.0,
+    "flutter": 0.0,
+    "hiss": 0.0,
+    "character": 0.0,
+    "hf_trim": -6.0,
+    "lf_trim": -6.0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.aureate",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "drive": 24.0,
+    "warmth": 100.0,
+    "tone": 100.0,
+    "mix": 100.0,
+    "output": 23.999998092651367,
+    "bias": 100.0,
+    "wow": 100.0,
+    "flutter": 100.0,
+    "hiss": 100.0,
+    "character": 2.0,
+    "hf_trim": 5.999999523162842,
+    "lf_trim": 5.999999523162842
+  }
+}

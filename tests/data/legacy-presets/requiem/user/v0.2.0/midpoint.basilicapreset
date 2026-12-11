@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "decay": 2.0,
+    "preDelay": 125.0,
+    "damping": 3162.277587890625,
+    "width": 100.0,
+    "mix": 50.0,
+    "output": -5.364418029785156e-7,
+    "space": 1.0,
+    "earlyLateBalance": 50.0,
+    "modulation": 50.0,
+    "freeze": 1.0,
+    "size": 50.0,
+    "bassDecay": 100.0
+  }
+}

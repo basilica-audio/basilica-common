@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.overture",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "tight": 89.442718505859375,
+    "drive": 20.0,
+    "biteAmount": 50.0,
+    "kneeSoften": 50.0,
+    "asymmetryAmount": 50.0,
+    "biteTilt": 1.490116119384766e-6,
+    "level": -5.364418029785156e-7,
+    "mix": 50.0,
+    "bypass": 1.0,
+    "voicing": 1.0,
+    "oversampling": 1.0
+  }
+}

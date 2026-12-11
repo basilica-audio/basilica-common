@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.apotheosis",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "inputGain": 5.999999523162842,
+    "ceiling": -6.0,
+    "release": 70.710647583007812,
+    "lookahead": 10.050000190734863,
+    "releaseCurve": 1.0,
+    "dither": 1.0,
+    "clipMix": 50.0,
+    "attack": 25.0,
+    "autoRelease": 50.0,
+    "stereoLink": 50.0,
+    "ditherShape": 0.0
+  }
+}

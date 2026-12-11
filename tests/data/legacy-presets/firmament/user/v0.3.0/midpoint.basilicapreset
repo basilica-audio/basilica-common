@@ -1,0 +1,27 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.firmament",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "width": 100.0,
+    "bassMonoFreq": 106.099998474121094,
+    "output": -5.364418029785156e-7,
+    "lowWidth": 100.0,
+    "autoMonoSafety": 1.0,
+    "haasEnabled": 1.0,
+    "haasTimeMs": 20.0,
+    "autoMonoSafetyFloorDb": -12.0,
+    "autoMonoSafetyMultiband": 1.0,
+    "decorrelateEnabled": 1.0,
+    "decorrelateAmount": 50.0,
+    "decorrelateMode": 1.0,
+    "bassMonoMode": 1.0,
+    "highSplitFreq": 1104.0999755859375,
+    "highWidth": 100.0,
+    "safetyMode": 0.0,
+    "widthComp": 1.0,
+    "monoAudition": 1.0
+  }
+}

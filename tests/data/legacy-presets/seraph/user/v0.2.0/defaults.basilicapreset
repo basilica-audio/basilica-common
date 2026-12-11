@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.seraph",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus defaults",
+  "category": "Init",
+  "parameters": {
+    "deEss": 30.0,
+    "deEssFreq": 6999.99951171875,
+    "deEssListen": 0.0,
+    "deEssWidth": 40.0,
+    "air": 1.999999761581421,
+    "comp": 0.0,
+    "double": 25.0,
+    "doubleDetune": 10.000000953674316,
+    "doubleWidth": 100.0,
+    "mix": 100.0,
+    "output": -5.364418029785156e-7
+  }
+}

@@ -1,0 +1,27 @@
+{
+    "format": "basilica-preset-1",
+    "plugin": "com.yvesvogl.crypta",
+    "pluginVersion": "0.3.0",
+    "name": "Cab-Colored Grind",
+    "category": "Bass",
+    "ir": {
+        "a": {
+            "sha256": "67aa93d0e238e88b74b455c3b5322d455d61c007620ace2d2cb88b54c6a793e2",
+            "name": "Modelled 8x10 Cone"
+        }
+    },
+    "parameters": {
+        "driveEngine": 0.0,
+        "lowCompDetector": 0.0,
+        "gateMode": 0.0,
+        "splitLowHz": 120.0,
+        "splitHighHz": 600.0,
+        "midDrive": 35.0,
+        "highTightHz": 100.0,
+        "highVoicing": 1.0,
+        "highDrive": 60.0,
+        "irEnabled": 1.0,
+        "irMix": 70.0,
+        "outputGain": -1.07
+    }
+}

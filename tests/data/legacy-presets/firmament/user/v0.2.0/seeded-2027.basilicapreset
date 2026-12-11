@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.firmament",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-2027",
+  "category": "Init",
+  "parameters": {
+    "width": 4.300000190734863,
+    "bassMonoFreq": 4.0,
+    "output": 10.709999084472656,
+    "lowWidth": 140.0,
+    "autoMonoSafety": 0.0,
+    "haasEnabled": 0.0,
+    "haasTimeMs": 2.230000019073486,
+    "autoMonoSafetyFloorDb": -7.630000591278076,
+    "autoMonoSafetyMultiband": 1.0,
+    "decorrelateEnabled": 0.0,
+    "decorrelateAmount": 49.900001525878906
+  }
+}

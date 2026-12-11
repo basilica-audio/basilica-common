@@ -42,7 +42,7 @@ REPOS = ["apotheosis", "aureate", "crypta", "firmament", "lancet", "miserere", "
 CRYPTA_LEGACY_CUTOFF = "0.3.0"
 CRYPTA_LEGACY_DEFAULTS = {"driveEngine": 0.0, "lowCompDetector": 0.0, "gateMode": 0.0}
 
-LOAD_LIMIT = 16.0
+LOAD_LIMIT = 24.0
 LOAD_WAIT_SECONDS = 120
 
 

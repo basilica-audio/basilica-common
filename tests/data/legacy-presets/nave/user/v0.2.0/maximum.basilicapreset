@@ -1,0 +1,15 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.nave",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "loCut": 800.0,
+    "hiCut": 20000.0,
+    "irBlend": 100.0,
+    "micDistance": 100.0,
+    "mix": 100.0,
+    "level": 23.999998092651367
+  }
+}

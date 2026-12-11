@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.aureate",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "drive": 12.0,
+    "warmth": 50.0,
+    "tone": 1.490116119384766e-6,
+    "mix": 50.0,
+    "output": -5.364418029785156e-7,
+    "bias": 1.490116119384766e-6,
+    "wow": 50.0,
+    "flutter": 50.0,
+    "hiss": 50.0,
+    "character": 1.0,
+    "hf_trim": -1.341104507446289e-7,
+    "lf_trim": -1.341104507446289e-7
+  }
+}

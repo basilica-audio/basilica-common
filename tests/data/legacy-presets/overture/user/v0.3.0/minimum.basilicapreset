@@ -1,0 +1,25 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.overture",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "tight": 20.000001907348633,
+    "drive": 0.0,
+    "biteAmount": 0.0,
+    "kneeSoften": 0.0,
+    "asymmetryAmount": 0.0,
+    "biteTilt": -100.0,
+    "level": -24.0,
+    "mix": 0.0,
+    "bypass": 0.0,
+    "voicing": 0.0,
+    "oversampling": 0.0,
+    "gate": 0.0,
+    "gateThreshold": -80.0,
+    "gateRelease": 0.0,
+    "kneeResponse": 0.0,
+    "clipQuality": 0.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.silentium",
+  "pluginVersion": "0.4.0",
+  "name": "Corpus seeded-11",
+  "category": "Init",
+  "parameters": {
+    "threshold": -60.770000457763672,
+    "attack": 0.28999999165535,
+    "hold": 87.800003051757812,
+    "release": 7.064213275909424,
+    "range": -22.780000686645508,
+    "lookahead": 16.930000305175781,
+    "scHighpass": 26.30517578125,
+    "scLowpass": 7315.07763671875,
+    "knee": 2.490000009536743,
+    "duck": 0.0,
+    "listen": 1.0,
+    "ratio": 1.720000028610229,
+    "hysteresis": 4.300000190734863,
+    "detector": 0.0,
+    "scSlope": 1.0,
+    "smoothOpen": 1.0,
+    "releaseShape": 0.0
+  }
+}

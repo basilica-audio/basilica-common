@@ -102,7 +102,7 @@ namespace
 
     // Describes a parameter's mapping well enough for a test processor built
     // from plain NormalisableRange<float> to reproduce it: start/end/interval
-    // plus either a power skew or a base-10 logarithmic mapping. The mapping is
+    // plus either a power skew, a base-10 logarithmic mapping or a power taper. The mapping is
     // then verified against the real parameter at several points; a layout
     // whose mapping cannot be reproduced stops the run instead of producing a
     // corpus the test cannot interpret.
@@ -167,10 +167,24 @@ namespace
         juce::String mapping;
         float skew = range.skew;
 
+        // Candidate 3: power taper, start + (end - start) * n^exponent, with the
+        // exponent fitted at the midpoint (seraph's doubleDetune).
+        float exponent = 1.0f;
+
+        if (end > start)
+        {
+            const auto proportion = (parameter.convertFrom0to1 (0.5f) - start) / (end - start);
+
+            if (proportion > 0.0f && proportion < 1.0f)
+                exponent = std::log (proportion) / std::log (0.5f);
+        }
+
         if (matches ([&] (float n) { return juce::NormalisableRange<float> (start, end, 0.0f, skew).convertFrom0to1 (n); }))
             mapping = "skew";
         else if (start > 0.0f && matches ([&] (float n) { return juce::mapToLog10 (n, start, end); }))
             mapping = "log10";
+        else if (matches ([&] (float n) { return start + (end - start) * std::pow (n, exponent); }))
+            mapping = "power";
         else
         {
             std::fprintf (stderr, "unsupported parameter mapping for '%s'\n", parameter.paramID.toRawUTF8());
@@ -185,6 +199,9 @@ namespace
 
         if (mapping == "skew")
             described->setProperty ("skew", static_cast<double> (skew));
+
+        if (mapping == "power")
+            described->setProperty ("exponent", static_cast<double> (exponent));
 
         described->setProperty ("default", static_cast<double> (parameter.convertFrom0to1 (parameter.getDefaultValue())));
         return juce::var (described);

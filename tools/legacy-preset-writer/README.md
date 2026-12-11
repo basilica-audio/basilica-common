@@ -23,12 +23,12 @@ python3 -I tools/legacy-preset-writer/generate_corpus.py \
     --out tests/data/legacy-presets
 ```
 
-Requirements: CMake 3.27 or newer, Ninja, a C++20 compiler, `CPM_SOURCE_CACHE` populated with JUCE 8.0.14 or network access. The script extracts every group, then configures and builds once: the JUCE modules are compiled a single time into a static library and each group's executable adds only its own three translation units. It waits while `vm.loadavg` is above 16 before configuring and before building.
+Requirements: CMake 3.27 or newer, Ninja, a C++20 compiler, `CPM_SOURCE_CACHE` populated with JUCE 8.0.14 or network access. The script extracts every group, then configures and builds once: the JUCE modules are compiled a single time into a static library and each group's executable adds only its own three translation units. It waits while `vm.loadavg` is above 24 before configuring and before building.
 
 The work directory holds the extracted sources, the build and the raw harness output, and is not committed. Only the corpus files and `manifest.json` are.
 
 ## Limits
 
 - The corpus records what each release did with its own layout. It does not say whether a plugin's current layout maps the same ids to the same ranges; that check belongs to each plugin's migration.
-- A parameter whose mapping is neither a power skew nor `mapToLog10` stops the run: the test could not rebuild it.
+- A parameter whose mapping is is none of a power skew, `mapToLog10` or a power taper (`start + span * n^e`) stops the run: the test could not rebuild it.
 - Files written by tags before v0.2.0 do not exist: no plugin had the preset system before then.

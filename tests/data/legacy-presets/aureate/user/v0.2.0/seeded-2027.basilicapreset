@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.aureate",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-2027",
+  "category": "Init",
+  "parameters": {
+    "drive": 0.519999980926514,
+    "warmth": 13.5,
+    "tone": 44.600002288818359,
+    "mix": 70.0,
+    "output": -9.060000419616699,
+    "bias": -53.700000762939453,
+    "wow": 5.599999904632568,
+    "flutter": 68.200004577636719,
+    "hiss": 67.300003051757812,
+    "character": 0.0,
+    "hf_trim": -0.020000133663416,
+    "lf_trim": 4.21999979019165
+  }
+}

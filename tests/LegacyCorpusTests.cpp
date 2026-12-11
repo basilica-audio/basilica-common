@@ -55,7 +55,7 @@ namespace
 
     // Rebuilds a layout from the manifest's descriptor. Choice, bool and int
     // parameters come back as the same JUCE parameter type; floats are rebuilt
-    // from their range, skew or base-10 logarithmic mapping and interval.
+    // from their range, skew, base-10 logarithmic or power-taper mapping and interval.
     TestProcessor::Layout makeLayout (const juce::var& parameters)
     {
         TestProcessor::Layout layout;
@@ -110,6 +110,20 @@ namespace
                     start, end,
                     [] (float s, float e, float normalised) { return juce::mapToLog10 (normalised, s, e); },
                     [] (float s, float e, float value) { return juce::mapFromLog10 (value, s, e); });
+                range.interval = interval;
+            }
+            else if (mapping == "power")
+            {
+                const auto exponent = static_cast<float> (static_cast<double> (entry["exponent"]));
+                range = juce::NormalisableRange<float> (
+                    start, end,
+                    [exponent] (float s, float e, float normalised) { return s + (e - s) * std::pow (normalised, exponent); },
+                    [exponent] (float s, float e, float value)
+                    {
+                        const auto span = e - s;
+                        const auto proportion = span > 0.0f ? juce::jlimit (0.0f, 1.0f, (value - s) / span) : 0.0f;
+                        return std::pow (proportion, 1.0f / exponent);
+                    });
                 range.interval = interval;
             }
             else
