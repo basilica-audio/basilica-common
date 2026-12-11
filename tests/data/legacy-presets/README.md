@@ -16,6 +16,10 @@ Do not edit anything here except this file. `tools/legacy-preset-writer/generate
 
 `files` has one entry per preset file: path, kind, plugin, layout, tags, git blob SHA, SHA-256, where it came from, whether the releasing code accepted it, and `expected`, the plain parameter values that code applied on load. User files also carry `writtenValues`, the values set before saving.
 
+## Known quirk of released code
+
+`expected` records what a release did, including defects. Nave's releases save no `stateVersion`, so their schema migration resets `alignMode` to the first choice when it loads a preset Nave itself saved. The `nave/user` files record that.
+
 ## What it does not cover
 
 The corpus records each release against its own parameter layout. Whether a plugin's current layout still maps an ID to the same range has to be tested in that plugin's repository.

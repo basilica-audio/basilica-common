@@ -347,15 +347,23 @@ TEST_CASE ("legacy corpus: the shared PresetManager applies the values the relea
 
         if (entry["kind"].toString() == "user")
         {
-            // A file the old writer produced loads back to what it wrote.
+            // A file the old writer produced loads back to what it wrote, with
+            // one exception the released code really has: Nave never writes
+            // "stateVersion", so its schema migration treats Nave's own saved
+            // presets as old ones and resets alignMode to the first choice.
             const auto* written = entry["writtenValues"].getDynamicObject();
             REQUIRE (written != nullptr);
+
+            const auto migratesAlignMode = oldCodeConfig.hasProperty ("schemaMigration")
+                                           && ! document.hasProperty ("stateVersion");
 
             for (const auto& property : written->getProperties())
             {
                 CAPTURE (property.name.toString());
+                const auto reset = migratesAlignMode && property.name.toString() == "alignMode";
+
                 CHECK (nearlyEqual (static_cast<double> (expected->getProperty (property.name)),
-                                    static_cast<double> (property.value)));
+                                    reset ? 0.0 : static_cast<double> (property.value)));
             }
         }
 
