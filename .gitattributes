@@ -1,0 +1,5 @@
+# The legacy preset corpus is compared byte for byte (SHA-256 in manifest.json),
+# so git must never rewrite its line endings.
+tests/data/legacy-presets/** -text
+# Same for the German string table the localisation tests read.
+tests/data/i18n/** -text
