@@ -30,5 +30,5 @@ The work directory holds the extracted sources, the build and the raw harness ou
 ## Limits
 
 - The corpus records what each release did with its own layout. It does not say whether a plugin's current layout maps the same ids to the same ranges; that check belongs to each plugin's migration.
-- A parameter whose mapping is is none of a power skew, `mapToLog10` or a power taper (`start + span * n^e`) stops the run: the test could not rebuild it.
+- A parameter whose mapping is none of a power skew, `mapToLog10` or a power taper (`start + span * n^e`) stops the run: the test could not rebuild it.
 - Files written by tags before v0.2.0 do not exist: no plugin had the preset system before then.
