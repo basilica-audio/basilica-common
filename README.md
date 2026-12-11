@@ -34,11 +34,12 @@ A plugin that still has its own `src/presets/` or `src/gui/KeyboardSteps.h` must
 
 ## PresetManager configuration
 
-`PresetManagerConfig` holds the plugin identity (`pluginId`, `pluginName`, `manufacturerName`, `pluginVersion`) plus options that are all off by default. A config that sets only the identity behaves like the preset system in apotheosis, firmament, lancet, miserere, overture, requiem, seraph, silentium, tenebrae and triptych (aureate differs from those in comments only).
+`PresetManagerConfig` holds the plugin identity (`pluginId`, `pluginName`, `manufacturerName`, `pluginVersion`) plus options that are all off by default. A config that sets only the identity behaves like the preset system in apotheosis, firmament, lancet, miserere, overture, requiem, seraph, silentium, tenebrae and triptych (aureate differs from those in comments only), with one addition: saved presets also carry `stateVersion`, which those releases ignore.
 
 | Option | Default | Used by |
 |---|---|---|
 | `legacyManufacturerName` | empty (no migration) | all plugins since the vendor rename: copies presets from the old `Yves Vogl` folder |
+| `stateVersion` | 1 | written into every saved preset; nave: 2 |
 | `migrateFromSchemaVersion` / `setSchemaMigrationCallback()` | none | nave: pins `alignMode` for presets declaring `stateVersion` below 2 |
 | `captureExtraFields`, `applyExtraFields` / `setExtraFieldCallbacks()` | none | nave, crypta: the optional `ir` object |
 | `legacyParameterCutoffVersion`, `legacyParameterDefaults` | empty (no back-fill) | crypta: pins the three engine selectors for presets older than 0.3.0 |

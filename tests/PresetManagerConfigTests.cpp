@@ -85,7 +85,7 @@ TEST_CASE ("PresetManagerConfig: a default config has no hooks and no back-fill"
     CHECK (config.legacyManufacturerName.isEmpty());
 }
 
-TEST_CASE ("PresetManagerConfig: a saved preset carries exactly the six standard keys by default", "[presets][config]")
+TEST_CASE ("PresetManagerConfig: a saved preset carries exactly the seven standard keys by default", "[presets][config]")
 {
     TestProcessor processor;
     ScopedTestDirectory scratch;
@@ -104,7 +104,8 @@ TEST_CASE ("PresetManagerConfig: a saved preset carries exactly the six standard
 
     keys.sort (false);
 
-    CHECK (keys == juce::StringArray { "category", "format", "name", "parameters", "plugin", "pluginVersion" });
+    CHECK (keys == juce::StringArray { "category", "format", "name", "parameters", "plugin", "pluginVersion", "stateVersion" });
+    CHECK (static_cast<int> (obj->getProperty ("stateVersion")) == 1);
     CHECK (obj->getProperty ("format").toString() == "basilica-preset-1");
     CHECK (obj->getProperty ("plugin").toString() == pluginId);
     CHECK (obj->getProperty ("pluginVersion").toString() == "0.5.0");
@@ -189,7 +190,7 @@ TEST_CASE ("PresetManagerConfig: the schema migration hook sees the declared ver
     std::vector<int> versions;
     std::vector<float> modeSeenByHook;
 
-    manager.setSchemaMigrationCallback ([&] (int declaredVersion)
+    manager.setSchemaMigrationCallback (2, [&] (int declaredVersion)
                                         {
                                             versions.push_back (declaredVersion);
                                             modeSeenByHook.push_back (param (processor, "mode"));
@@ -216,6 +217,7 @@ TEST_CASE ("PresetManagerConfig: hooks installed through the config struct behav
     int applyCalls = 0;
 
     auto config = makeConfig (scratch.dir);
+    config.stateVersion = 2;
     config.migrateFromSchemaVersion = [&] (int) { ++migrationCalls; };
     config.applyExtraFields = [&] (const juce::var&) { ++applyCalls; };
     PresetManager manager (processor.apvts, config, {});
@@ -224,6 +226,43 @@ TEST_CASE ("PresetManagerConfig: hooks installed through the config struct behav
 
     CHECK (migrationCalls == 1);
     CHECK (applyCalls == 1);
+}
+
+TEST_CASE ("PresetManagerConfig: a preset this build saved is not migrated as an old one", "[presets][config][hooks]")
+{
+    TestProcessor processor;
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeConfig (scratch.dir), {});
+
+    // The shape of Nave's migration: old presets get "mode" reset.
+    manager.setSchemaMigrationCallback (2, [&] (int declaredVersion)
+                                           {
+                                               if (declaredVersion < 2)
+                                                   setParam (processor, "mode", 0.0f);
+                                           });
+
+    setParam (processor, "mode", 2.0f);
+    REQUIRE (manager.saveUserPreset ("Mine", "Init"));
+    CHECK (static_cast<int> (readPresetFile (scratch.dir, "Mine").getProperty ("stateVersion", {})) == 2);
+
+    setParam (processor, "mode", 1.0f);
+    REQUIRE (manager.loadPreset ("Mine"));
+    CHECK (param (processor, "mode") == Catch::Approx (2.0f));
+}
+
+TEST_CASE ("PresetManagerConfig: renaming a preset without a stateVersion does not add one", "[presets][config][rename]")
+{
+    TestProcessor processor;
+    ScopedTestDirectory scratch;
+    auto config = makeConfig (scratch.dir);
+    config.stateVersion = 2;
+    PresetManager manager (processor.apvts, config, {});
+
+    REQUIRE (scratch.dir.getChildFile ("Before" + juce::String (PresetManager::presetFileExtension))
+                 .replaceWithText (presetJson ("Before", "0.1.0", R"({ "mode": 2 })")));
+    REQUIRE (manager.renameUserPreset ("Before", "After"));
+
+    CHECK_FALSE (readPresetFile (scratch.dir, "After").hasProperty ("stateVersion"));
 }
 
 //==============================================================================
@@ -353,7 +392,7 @@ TEST_CASE ("PresetManagerConfig: by default a rename rebuilds the document and d
     CHECK (renamed.getProperty ("name", {}).toString() == "After");
     CHECK (renamed.getProperty ("pluginVersion", {}).toString() == "0.5.0"); // re-stamped by this build
     CHECK_FALSE (renamed.hasProperty ("future"));
-    CHECK_FALSE (renamed.hasProperty ("stateVersion"));
+    CHECK (static_cast<int> (renamed.getProperty ("stateVersion", {})) == 2); // describes the values
     CHECK (static_cast<double> (renamed.getProperty ("parameters", {}).getProperty ("gain", {})) == Catch::Approx (5.0));
     CHECK_FALSE (scratch.dir.getChildFile ("Before" + juce::String (PresetManager::presetFileExtension)).existsAsFile());
 }
