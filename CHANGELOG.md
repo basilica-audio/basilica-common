@@ -15,3 +15,7 @@ There are no releases yet. Consumers pin a full commit SHA.
 - Legacy preset corpus in `tests/data/legacy-presets` (factory presets of every plugin release, user presets written by every historical `PresetManager` variant) with a provenance manifest, and `tests/LegacyCorpusTests.cpp`, which loads every file and compares the applied values with those the releasing code applied.
 - `tools/legacy-preset-writer`: harness that compiles a release's own `PresetManager` and parameter layout and regenerates the corpus.
 - CI on macOS (Debug, Release, Debug with ASan and UBSan) and Windows (Release).
+
+### Changed
+
+- Saved presets always carry `stateVersion` (`PresetManagerConfig::stateVersion`, default 1), and `setSchemaMigrationCallback()` takes the current version. Without it a plugin's migration also ran on its own newly saved presets, as in Nave's releases. A rename keeps the original file's `stateVersion`, or none.

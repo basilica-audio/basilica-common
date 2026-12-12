@@ -8,6 +8,7 @@
 //     "format": "basilica-preset-1",
 //     "plugin": "com.yvesvogl.nave",
 //     "pluginVersion": "0.2.0",
+//     "stateVersion": 1,
 //     "name": "Preset Name",
 //     "category": "Init|Guitar|...",
 //     "parameters": { "<paramID>": <plain (unnormalised) value>, ... }
@@ -117,6 +118,10 @@ namespace basilica::presets
                                          obj->getProperty (categoryKey).toString(),
                                          parsed });
         }
+
+        // A migration without a current version would also run on presets this
+        // build saves.
+        jassert (config.migrateFromSchemaVersion == nullptr || config.stateVersion > 1);
 
         // Adopt anything still sitting in the pre-rename manufacturer folder
         // before the first getAllPresets()/applyStartupDefault() can look, so a
@@ -296,6 +301,7 @@ namespace basilica::presets
         obj->setProperty (formatKey, juce::String (presetFormatTag));
         obj->setProperty (pluginKey, config.pluginId);
         obj->setProperty (pluginVersionKey, config.pluginVersion);
+        obj->setProperty (schemaVersionKey, config.stateVersion);
         obj->setProperty (nameKey, name);
         obj->setProperty (categoryKey, category);
         obj->setProperty (parametersKey, juce::var (parametersObj));
@@ -617,6 +623,12 @@ namespace basilica::presets
             // overwrite its parameters with the original file's, so a rename
             // never silently mutates the preset's content.
             renamed.getDynamicObject()->setProperty (parametersKey, obj->getProperty (parametersKey));
+
+            // The values stay the original's, so its declared version does too.
+            if (obj->hasProperty (schemaVersionKey))
+                renamed.getDynamicObject()->setProperty (schemaVersionKey, obj->getProperty (schemaVersionKey));
+            else
+                renamed.getDynamicObject()->removeProperty (schemaVersionKey);
         }
 
         if (! writePresetVarToFile (renamed, userPresetFileFor (newName)))

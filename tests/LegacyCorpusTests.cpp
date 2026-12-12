@@ -295,7 +295,7 @@ TEST_CASE ("legacy corpus: the shared PresetManager applies the values the relea
         {
             // Nave: a preset declaring a schema older than 2 pins alignMode to
             // its first choice.
-            manager.setSchemaMigrationCallback ([&processor] (int declaredVersion)
+            manager.setSchemaMigrationCallback (2, [&processor] (int declaredVersion)
             {
                 if (declaredVersion >= 2)
                     return;

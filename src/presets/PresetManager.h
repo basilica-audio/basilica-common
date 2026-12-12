@@ -89,6 +89,12 @@ namespace basilica::presets
         // are empty/false by default, and a config that leaves them alone
         // behaves like the plain preset system.
 
+        // The schema version of the plugin's parameter set, written as
+        // "stateVersion" into every preset this build saves. A plugin with a
+        // migration hook raises it to the version the hook migrates to;
+        // otherwise its own presets would be migrated as old ones on reload.
+        int stateVersion = 1;
+
         // Optional hook invoked after a preset's parameter values have been
         // applied, carrying the "stateVersion" the preset file declared (or
         // 1 when the field is absent, i.e. any preset written before schema
@@ -212,12 +218,16 @@ namespace basilica::presets
         void applyStartupDefault();
 
         // Installs (or replaces) the schema-migration hook described on
-        // PresetManagerConfig::migrateFromSchemaVersion. Provided as a setter
+        // PresetManagerConfig::migrateFromSchemaVersion, together with the
+        // version it migrates to (PresetManagerConfig::stateVersion), so the
+        // hook cannot be installed without it. Provided as a setter
         // because the callback usually needs to capture the owning processor,
         // which does not exist yet when the config struct is built. Message
         // thread only, and in practice only ever called once at construction.
-        void setSchemaMigrationCallback (std::function<void (int)> callback)
+        void setSchemaMigrationCallback (int currentStateVersion, std::function<void (int)> callback)
         {
+            jassert (currentStateVersion > 1); // nothing is older than version 1
+            config.stateVersion = currentStateVersion;
             config.migrateFromSchemaVersion = std::move (callback);
         }
 
