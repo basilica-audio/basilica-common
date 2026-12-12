@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "decay": 10.0,
+    "preDelay": 250.0,
+    "damping": 20000.0,
+    "width": 200.0,
+    "mix": 100.0,
+    "output": 23.999998092651367,
+    "space": 2.0,
+    "earlyLateBalance": 100.0,
+    "modulation": 100.0,
+    "freeze": 1.0,
+    "size": 100.0,
+    "bassDecay": 175.0
+  }
+}

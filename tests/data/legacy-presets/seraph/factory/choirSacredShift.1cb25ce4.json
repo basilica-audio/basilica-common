@@ -1,0 +1,28 @@
+{
+    "format": "basilica-preset-1",
+    "plugin": "com.yvesvogl.seraph",
+    "pluginVersion": "0.3.0",
+    "name": "Choir - Sacred Shift",
+    "category": "Vocals",
+    "parameters": {
+        "deEss": 25.0,
+        "deEssFreq": 7200.0,
+        "deEssWidth": 45.0,
+        "deEssListen": 0.0,
+        "air": 3.5,
+        "comp": 30.0,
+        "double": 60.0,
+        "doubleDetune": 14.0,
+        "doubleWidth": 100.0,
+        "mix": 100.0,
+        "output": 0.0,
+        "doubleMode": 2.0,
+        "doubleHumanize": 35.0,
+        "doubleFormant": 1.0,
+        "deEssLink": 0.0,
+        "deEssKnee": 4.0,
+        "deEssLookahead": 0.0,
+        "airFreq": 1.0,
+        "compLink": 0.0
+    }
+}

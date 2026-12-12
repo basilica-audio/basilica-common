@@ -1,0 +1,28 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.seraph",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus midpoint",
+  "category": "Guitar",
+  "parameters": {
+    "deEss": 50.0,
+    "deEssFreq": 6000.00048828125,
+    "deEssListen": 1.0,
+    "deEssWidth": 50.0,
+    "air": 1.49999988079071,
+    "comp": 50.0,
+    "double": 50.0,
+    "doubleDetune": 10.881881713867188,
+    "doubleWidth": 50.0,
+    "mix": 50.0,
+    "output": -5.364418029785156e-7,
+    "doubleMode": 1.0,
+    "doubleHumanize": 50.0,
+    "doubleFormant": 1.0,
+    "deEssLink": 1.0,
+    "deEssKnee": 6.0,
+    "deEssLookahead": 1.0,
+    "airFreq": 1.0,
+    "compLink": 1.0
+  }
+}

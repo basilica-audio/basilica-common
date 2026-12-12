@@ -1,0 +1,25 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.tenebrae",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "tight": 300.0,
+    "gain": 40.0,
+    "bass": 14.999999046325684,
+    "mid": 14.999999046325684,
+    "treble": 14.999999046325684,
+    "level": 23.999998092651367,
+    "mix": 100.0,
+    "voicing": 1.0,
+    "bright": 1.0,
+    "toneVoice": 2.0,
+    "presence": 11.999999046325684,
+    "gateThreshold": -1.788139343261719e-6,
+    "gateAttack": 20.0,
+    "gateHold": 500.0,
+    "gateRelease": 1999.9996337890625,
+    "gateOn": 1.0
+  }
+}

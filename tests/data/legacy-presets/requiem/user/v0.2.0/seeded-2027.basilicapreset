@@ -1,0 +1,21 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-2027",
+  "category": "Init",
+  "parameters": {
+    "decay": 0.100000001490116,
+    "preDelay": 33.799999237060547,
+    "damping": 7204.15087890625,
+    "width": 140.0,
+    "mix": 31.100000381469727,
+    "output": -12.880000114440918,
+    "space": 0.0,
+    "earlyLateBalance": 68.200004577636719,
+    "modulation": 67.300003051757812,
+    "freeze": 0.0,
+    "size": 49.900001525878906,
+    "bassDecay": 152.800003051757812
+  }
+}

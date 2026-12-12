@@ -1,0 +1,27 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.apotheosis",
+  "pluginVersion": "0.4.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "inputGain": -12.0,
+    "ceiling": -12.0,
+    "release": 5.0,
+    "lookahead": 0.100000001490116,
+    "releaseCurve": 0.0,
+    "dither": 0.0,
+    "clipMix": 0.0,
+    "attack": 0.0,
+    "autoRelease": 0.0,
+    "stereoLink": 0.0,
+    "ditherShape": 0.0,
+    "limitStyle": 0.0,
+    "oversampling": 0.0,
+    "osPhase": 0.0,
+    "tpGuard": 0.0,
+    "noiseShaping": 0.0,
+    "deltaListen": 0.0,
+    "unityGainMonitor": 0.0
+  }
+}

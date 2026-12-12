@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.overture",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-11",
+  "category": "Init",
+  "parameters": {
+    "tight": 41.087329864501953,
+    "drive": 11.050000190734863,
+    "biteAmount": 35.100002288818359,
+    "kneeSoften": 7.5,
+    "asymmetryAmount": 71.5,
+    "biteTilt": 69.300003051757812,
+    "level": -19.909999847412109,
+    "mix": 71.800003051757812,
+    "bypass": 0.0,
+    "voicing": 0.0,
+    "oversampling": 2.0
+  }
+}

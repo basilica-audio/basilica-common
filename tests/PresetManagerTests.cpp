@@ -1,0 +1,734 @@
+#include "presets/PresetManager.h"
+
+#include "support/TestSupport.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+// M2 preset system tests (.scaffold/specs/preset-system-m2.md's "Tests"
+// section - each TEST_CASE below maps to one of that section's numbered
+// items, called out in the test names/comments). Ported from the plugin repos'
+// tests/PresetManagerTests.cpp (apotheosis is the reference copy), with the
+// plugin's parameters and factory presets replaced by the ones of
+// basilica::testing::TestProcessor and the factory presets below. Every
+// assertion keeps its original meaning; the plugin-specific DSP checks that
+// ran a signal through the plugin after each factory load are dropped, because
+// the test processor has no DSP.
+namespace
+{
+    using basilica::presets::FactoryPresetAsset;
+    using basilica::presets::PresetManager;
+    using basilica::presets::PresetManagerConfig;
+    using basilica::testing::getParam;
+    using basilica::testing::ScopedTestDirectory;
+    using basilica::testing::setParam;
+    using basilica::testing::TestProcessor;
+
+    constexpr const char* testPluginId = "com.basilica.commontest";
+
+    // Four embedded factory presets, shaped exactly like presets/factory/*.json
+    // in a plugin repo. "Default" matches the TestProcessor layout defaults.
+    constexpr char factoryDefault[] = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "0.1.0",
+        "name": "Default",
+        "category": "Init",
+        "parameters": { "gain": 0.0, "ceiling": -1.0, "release": 50.0, "mode": 1, "link": 1, "steps": 4 }
+    })";
+
+    constexpr char factoryPunchy[] = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "0.1.0",
+        "name": "Punchy Master",
+        "category": "Master",
+        "parameters": { "gain": 6.0, "ceiling": -0.3, "release": 30.0, "mode": 2, "link": 1, "steps": 8 }
+    })";
+
+    constexpr char factoryDense[] = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "0.1.0",
+        "name": "Dense Loud Modern",
+        "category": "Master",
+        "parameters": { "gain": 12.0, "ceiling": -1.5, "release": 120.0, "mode": 2, "link": 0, "steps": 12 }
+    })";
+
+    constexpr char factoryWide[] = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "0.1.0",
+        "name": "Wide Image",
+        "category": "Mix",
+        "parameters": { "gain": -3.0, "ceiling": -2.0, "release": 400.0, "mode": 0, "link": 0, "steps": 2 }
+    })";
+
+    std::vector<FactoryPresetAsset> makeTestFactoryPresetAssets()
+    {
+        return {
+            { factoryDefault, static_cast<int> (sizeof (factoryDefault) - 1) },
+            { factoryPunchy, static_cast<int> (sizeof (factoryPunchy) - 1) },
+            { factoryDense, static_cast<int> (sizeof (factoryDense) - 1) },
+            { factoryWide, static_cast<int> (sizeof (factoryWide) - 1) },
+        };
+    }
+
+    constexpr int testFactoryPresetCount = 4;
+
+    PresetManagerConfig makeIsolatedConfig (const juce::File& userDir)
+    {
+        PresetManagerConfig config;
+        config.pluginId = testPluginId;
+        config.pluginName = "CommonTest";
+        config.manufacturerName = "Basilica Audio";
+        config.pluginVersion = "0.2.0-test";
+        config.userPresetsDirectoryOverrideForTests = userDir;
+        return config;
+    }
+
+    float getParam (TestProcessor& processor, const char* id) { return basilica::testing::getParam (processor.apvts, id); }
+    void setParam (TestProcessor& processor, const char* id, float v) { basilica::testing::setParam (processor.apvts, id, v); }
+}
+
+//==============================================================================
+// 1. Save -> load round-trip restores every parameter exactly.
+TEST_CASE ("PresetManager: save -> load round-trip restores every parameter exactly", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "gain", 8.0f);
+    setParam (processor, "ceiling", -2.5f);
+    setParam (processor, "release", 90.0f);
+    setParam (processor, "mode", 2.0f);
+    setParam (processor, "link", 0.0f);
+    setParam (processor, "steps", 9.0f);
+
+    REQUIRE (manager.saveUserPreset ("Round Trip", "Master"));
+
+    // Perturb every parameter away from the saved values before reloading,
+    // so the assertions below can't pass by accident.
+    setParam (processor, "gain", 0.0f);
+    setParam (processor, "ceiling", -1.0f);
+    setParam (processor, "release", 50.0f);
+    setParam (processor, "mode", 0.0f);
+    setParam (processor, "link", 1.0f);
+    setParam (processor, "steps", 4.0f);
+
+    REQUIRE (manager.loadPreset ("Round Trip"));
+
+    CHECK (getParam (processor, "gain") == Catch::Approx (8.0f).margin (1.0e-3));
+    CHECK (getParam (processor, "ceiling") == Catch::Approx (-2.5f).margin (1.0e-3));
+    CHECK (getParam (processor, "release") == Catch::Approx (90.0f).margin (1.0e-3));
+    CHECK (getParam (processor, "mode") == Catch::Approx (2.0f).margin (1.0e-3));
+    CHECK (getParam (processor, "link") == Catch::Approx (0.0f).margin (1.0e-3));
+    CHECK (getParam (processor, "steps") == Catch::Approx (9.0f).margin (1.0e-3));
+}
+
+//==============================================================================
+// 2. Import ignores unknown IDs, keeps defaults for missing IDs.
+TEST_CASE ("PresetManager: import ignores unknown parameter IDs and keeps defaults for missing ones", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    // Move release and steps away from their defaults so it's meaningful when
+    // the import below leaves them untouched (they're absent from
+    // "parameters").
+    setParam (processor, "release", 300.0f);
+    setParam (processor, "steps", 11.0f);
+
+    const juce::String fixtureJson = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "9.9.9",
+        "name": "Forward Compat Fixture",
+        "category": "Init",
+        "parameters": { "gain": 5.0, "ceiling": -2.0, "futureParameter": 42.0 }
+    })";
+
+    const auto fixtureFile = juce::File::createTempFile (".basilicapreset");
+    REQUIRE (fixtureFile.replaceWithText (fixtureJson));
+
+    juce::String errorMessage;
+    REQUIRE (manager.importPresetFile (fixtureFile, errorMessage));
+    CHECK (errorMessage.isEmpty());
+
+    // Known IDs present in the fixture were applied...
+    CHECK (getParam (processor, "gain") == Catch::Approx (5.0f).margin (1.0e-3));
+    CHECK (getParam (processor, "ceiling") == Catch::Approx (-2.0f).margin (1.0e-3));
+
+    // ...IDs absent from the fixture were reset to their ParameterLayout
+    // defaults (loadPreset()/importPresetFile() always reset-then-apply - see
+    // PresetManager.h), not left at the pre-import values.
+    auto* releaseParam = processor.apvts.getParameter ("release");
+    auto* stepsParam = processor.apvts.getParameter ("steps");
+    CHECK (getParam (processor, "release") == Catch::Approx (releaseParam->convertFrom0to1 (releaseParam->getDefaultValue())).margin (1.0e-3));
+    CHECK (getParam (processor, "steps") == Catch::Approx (stepsParam->convertFrom0to1 (stepsParam->getDefaultValue())).margin (1.0e-3));
+
+    fixtureFile.deleteFile();
+}
+
+//==============================================================================
+// 3. Import refuses wrong-plugin and wrong-format files.
+TEST_CASE ("PresetManager: import refuses a preset belonging to a different plugin", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    const juce::String wrongPluginJson = R"({
+        "format": "basilica-preset-1",
+        "plugin": "com.yvesvogl.nave",
+        "pluginVersion": "0.2.0",
+        "name": "Not CommonTest's",
+        "category": "Init",
+        "parameters": { "ceiling": -11.0 }
+    })";
+
+    const auto file = juce::File::createTempFile (".basilicapreset");
+    REQUIRE (file.replaceWithText (wrongPluginJson));
+
+    juce::String errorMessage;
+    CHECK_FALSE (manager.importPresetFile (file, errorMessage));
+    CHECK (errorMessage.isNotEmpty());
+
+    // State must be left untouched.
+    CHECK (getParam (processor, "ceiling") != Catch::Approx (-11.0f));
+
+    file.deleteFile();
+}
+
+TEST_CASE ("PresetManager: import refuses a file with an incompatible format tag", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    const juce::String wrongFormatJson = R"({
+        "format": "some-other-format-2",
+        "plugin": "com.basilica.commontest",
+        "pluginVersion": "0.2.0",
+        "name": "Wrong Format",
+        "category": "Init",
+        "parameters": { "ceiling": -11.0 }
+    })";
+
+    const auto file = juce::File::createTempFile (".basilicapreset");
+    REQUIRE (file.replaceWithText (wrongFormatJson));
+
+    juce::String errorMessage;
+    CHECK_FALSE (manager.importPresetFile (file, errorMessage));
+    CHECK (errorMessage.isNotEmpty());
+
+    file.deleteFile();
+}
+
+//==============================================================================
+// 4. Factory presets all parse and load.
+TEST_CASE ("PresetManager: every factory preset parses and loads without error", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    const auto all = manager.getAllPresets();
+    const auto factoryCount = std::count_if (all.begin(), all.end(), [] (auto& e) { return e.isFactory; });
+
+    REQUIRE (factoryCount == testFactoryPresetCount);
+
+    for (auto& entry : all)
+    {
+        if (! entry.isFactory)
+            continue;
+
+        CAPTURE (entry.name);
+        CHECK (manager.loadPreset (entry.name));
+        CHECK (manager.isCurrentPresetFactory());
+        CHECK (manager.getCurrentPresetName() == entry.name);
+    }
+}
+
+TEST_CASE ("PresetManager: factory preset content is plausible (Default is Init category, all parameters in range)",
+           "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    const auto all = manager.getAllPresets();
+    const auto defaultEntry = std::find_if (all.begin(), all.end(), [] (auto& e) { return e.name == "Default"; });
+
+    REQUIRE (defaultEntry != all.end());
+    CHECK (defaultEntry->category == "Init");
+    CHECK (defaultEntry->isFactory);
+
+    // Loading every factory preset must leave every parameter's live value
+    // inside its own ParameterLayout range - APVTS's setValueNotifyingHost()
+    // clamps out-of-range normalised input, so an out-of-range preset value
+    // wouldn't crash, but it would silently mean the JSON doesn't say what
+    // the plugin actually does - worth catching explicitly.
+    for (auto& entry : all)
+    {
+        if (! entry.isFactory)
+            continue;
+
+        CAPTURE (entry.name);
+        REQUIRE (manager.loadPreset (entry.name));
+
+        CHECK (getParam (processor, "gain") >= -12.0f);
+        CHECK (getParam (processor, "gain") <= 24.0f);
+        CHECK (getParam (processor, "ceiling") >= -12.0f);
+        CHECK (getParam (processor, "ceiling") <= 0.0f);
+        CHECK (getParam (processor, "release") >= 5.0f);
+        CHECK (getParam (processor, "release") <= 1000.0f);
+        CHECK (getParam (processor, "steps") >= 1.0f);
+        CHECK (getParam (processor, "steps") <= 16.0f);
+    }
+}
+
+//==============================================================================
+// 5. Default resolution order (user Default > factory Default > plain defaults).
+TEST_CASE ("PresetManager: applyStartupDefault() loads the factory Default when no user Default exists", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "ceiling", -7.0f); // perturb first
+
+    manager.applyStartupDefault();
+
+    CHECK (manager.getCurrentPresetName() == "Default");
+    CHECK (manager.isCurrentPresetFactory());
+    CHECK (getParam (processor, "ceiling") == Catch::Approx (-1.0f).margin (1.0e-3));
+}
+
+TEST_CASE ("PresetManager: a user Default preset wins over the factory Default", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "ceiling", -6.0f);
+    REQUIRE (manager.setCurrentAsDefault()); // writes a user preset literally named "Default"
+
+    setParam (processor, "ceiling", -1.0f); // perturb away before the resolution check
+
+    manager.applyStartupDefault();
+
+    CHECK (manager.getCurrentPresetName() == "Default");
+    CHECK_FALSE (manager.isCurrentPresetFactory()); // resolved to the *user* Default, not the factory one
+    CHECK (getParam (processor, "ceiling") == Catch::Approx (-6.0f).margin (1.0e-3));
+}
+
+TEST_CASE ("PresetManager: resetDefault() removes the user Default so the factory Default resolves again", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "ceiling", -6.0f);
+    REQUIRE (manager.setCurrentAsDefault());
+    REQUIRE (manager.resetDefault());
+
+    manager.applyStartupDefault();
+
+    CHECK (manager.isCurrentPresetFactory());
+    CHECK (getParam (processor, "ceiling") == Catch::Approx (-1.0f).margin (1.0e-3));
+}
+
+//==============================================================================
+// 6. Dirty flag: clean after load, dirty after any param change, clean after save.
+TEST_CASE ("PresetManager: dirty flag lifecycle - clean after load, dirty after a change, clean after save", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    REQUIRE (manager.loadPreset ("Default"));
+    CHECK_FALSE (manager.isDirty());
+
+    setParam (processor, "steps", 7.0f);
+    CHECK (manager.isDirty());
+
+    REQUIRE (manager.saveUserPreset ("Dirty Flag Preset", "Init"));
+    CHECK_FALSE (manager.isDirty());
+}
+
+//==============================================================================
+// 7. prev/next ordering and wrap-around.
+TEST_CASE ("PresetManager: nextPreset()/previousPreset() traverse alphabetically and wrap around", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    const auto all = manager.getAllPresets();
+    REQUIRE (all.size() >= 2);
+
+    REQUIRE (manager.loadPreset (all.front().name));
+
+    manager.nextPreset();
+    CHECK (manager.getCurrentPresetName() == all[1].name);
+
+    manager.previousPreset();
+    CHECK (manager.getCurrentPresetName() == all.front().name);
+
+    // Wrap backward from the first entry to the last.
+    manager.previousPreset();
+    CHECK (manager.getCurrentPresetName() == all.back().name);
+
+    // Wrap forward from the last entry back to the first.
+    manager.nextPreset();
+    CHECK (manager.getCurrentPresetName() == all.front().name);
+}
+
+//==============================================================================
+// Additional coverage beyond the spec's minimum list: save/rename/delete
+// guards, single-file export round-trip, and bank import/export.
+
+TEST_CASE ("PresetManager: saveUserPreset() refuses to shadow a factory preset name", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    CHECK_FALSE (manager.saveUserPreset ("Default", "Init")); // "Default" already exists as a factory preset
+    CHECK_FALSE (manager.saveUserPreset ("Punchy Master", "Master"));
+}
+
+TEST_CASE ("PresetManager: renameUserPreset() moves a user preset to a new name and preserves its parameters", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "release", 321.0f);
+    REQUIRE (manager.saveUserPreset ("Old Name", "Init"));
+
+    REQUIRE (manager.renameUserPreset ("Old Name", "New Name"));
+
+    setParam (processor, "release", 50.0f); // perturb before reloading
+
+    CHECK_FALSE (manager.loadPreset ("Old Name")); // gone
+    REQUIRE (manager.loadPreset ("New Name"));
+    CHECK (getParam (processor, "release") == Catch::Approx (321.0f).margin (1.0e-3));
+}
+
+TEST_CASE ("PresetManager: deleteUserPreset() removes a user preset but never a factory preset", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    REQUIRE (manager.saveUserPreset ("Temporary", "Init"));
+    REQUIRE (manager.deleteUserPreset ("Temporary"));
+    CHECK_FALSE (manager.loadPreset ("Temporary"));
+
+    // A factory preset name isn't a file on disk in the user directory, so
+    // there's nothing to delete - deleteUserPreset() must return false, and
+    // the factory preset must still load afterwards.
+    CHECK_FALSE (manager.deleteUserPreset ("Default"));
+    CHECK (manager.loadPreset ("Default"));
+}
+
+TEST_CASE ("PresetManager: exportPreset()/importPresetFile() single-file round-trip", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (processor, "steps", 15.0f);
+    REQUIRE (manager.saveUserPreset ("Exportable", "Init"));
+
+    const auto exportFile = juce::File::createTempFile (".basilicapreset");
+    REQUIRE (manager.exportPreset ("Exportable", exportFile));
+    REQUIRE (exportFile.existsAsFile());
+
+    REQUIRE (manager.deleteUserPreset ("Exportable")); // remove the original before reimporting
+
+    juce::String errorMessage;
+    REQUIRE (manager.importPresetFile (exportFile, errorMessage));
+    CHECK (getParam (processor, "steps") == Catch::Approx (15.0f).margin (1.0e-3));
+
+    exportFile.deleteFile();
+}
+
+TEST_CASE ("PresetManager: exportBank()/importBank() round-trips every user preset through a zip", "[presets]")
+{
+    ScopedTestDirectory sourceScratch;
+    ScopedTestDirectory destScratch;
+
+    TestProcessor sourceProcessor;
+    sourceProcessor.prepareToPlay (48000.0, 512);
+    PresetManager sourceManager (sourceProcessor.apvts, makeIsolatedConfig (sourceScratch.dir), makeTestFactoryPresetAssets());
+
+    setParam (sourceProcessor, "ceiling", -4.0f);
+    REQUIRE (sourceManager.saveUserPreset ("Bank Preset A", "Init"));
+
+    setParam (sourceProcessor, "ceiling", -8.0f);
+    REQUIRE (sourceManager.saveUserPreset ("Bank Preset B", "Init"));
+
+    const auto bankFile = juce::File::createTempFile (".zip");
+    REQUIRE (sourceManager.exportBank (bankFile));
+    REQUIRE (bankFile.existsAsFile());
+
+    TestProcessor destProcessor;
+    destProcessor.prepareToPlay (48000.0, 512);
+    PresetManager destManager (destProcessor.apvts, makeIsolatedConfig (destScratch.dir), makeTestFactoryPresetAssets());
+
+    const auto importedCount = destManager.importBank (bankFile);
+    CHECK (importedCount == 2);
+
+    REQUIRE (destManager.loadPreset ("Bank Preset A"));
+    CHECK (getParam (destProcessor, "ceiling") == Catch::Approx (-4.0f).margin (1.0e-3));
+
+    REQUIRE (destManager.loadPreset ("Bank Preset B"));
+    CHECK (getParam (destProcessor, "ceiling") == Catch::Approx (-8.0f).margin (1.0e-3));
+
+    bankFile.deleteFile();
+}
+
+//==============================================================================
+// 8. PresetManager never allocates or locks on the audio thread.
+//
+// Verified primarily *by design*: nothing in a plugin's processBlock() ever
+// calls into PresetManager (it is only touched from the processor constructor
+// and from PresetBar's message-thread-only UI callbacks), so there is no code
+// path for this test to exercise in the first place. The one nuance is
+// PresetManager::parameterChanged() (an AudioProcessorValueTreeState::
+// Listener callback that JUCE does not document as guaranteed message-
+// thread-only) - it is implemented as a single lock-free std::atomic<bool>
+// store and nothing else (see PresetManager.h/.cpp), which this test
+// exercises indirectly by driving parameter changes and processBlock() back
+// to back and confirming nothing misbehaves.
+TEST_CASE ("PresetManager: parameter-driven dirty tracking coexists safely with real-time audio processing", "[presets]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 256);
+
+    ScopedTestDirectory scratch;
+    PresetManager manager (processor.apvts, makeIsolatedConfig (scratch.dir), makeTestFactoryPresetAssets());
+
+    REQUIRE (manager.loadPreset ("Default"));
+    CHECK_FALSE (manager.isDirty());
+
+    juce::AudioBuffer<float> buffer (2, 256);
+    juce::MidiBuffer midi;
+
+    for (int block = 0; block < 8; ++block)
+    {
+        setParam (processor, "ceiling", -1.0f - static_cast<float> (block) * 0.5f);
+        CHECK_NOTHROW (processor.processBlock (buffer, midi));
+    }
+
+    CHECK (manager.isDirty());
+}
+
+//==============================================================================
+// Vendor identity (basilica-audio/.github#2, ADR 0001): user presets moved from
+// the `Yves Vogl` manufacturer folder to `Basilica Audio`, and a user must not
+// lose a preset over it. These cases pin the migration's whole contract - it
+// adopts, it copies rather than moves, it never overwrites, it stays out of the
+// real per-user folder during tests, and both folder shapes match the platform
+// convention (asserted on whichever platform is running, so macOS and Windows
+// CI each check their own).
+namespace
+{
+    // Writes a preset document straight to disk rather than going through
+    // PresetManager::saveUserPreset(), so the migration is exercised against a
+    // file shaped like one an older build left behind - not one this build
+    // happened to produce a moment earlier.
+    void writeBrandingLegacyPresetFile (const juce::File& directory,
+                                const juce::String& presetName,
+                                const juce::String& category,
+                                const juce::String& pluginId)
+    {
+        directory.createDirectory();
+
+        auto* preset = new juce::DynamicObject();
+        preset->setProperty ("format", PresetManager::presetFormatTag);
+        preset->setProperty ("plugin", pluginId);
+        preset->setProperty ("pluginVersion", "0.1.0-legacy");
+        preset->setProperty ("name", presetName);
+        preset->setProperty ("category", category);
+        preset->setProperty ("parameters", juce::var (new juce::DynamicObject()));
+
+        const auto written = directory
+            .getChildFile (juce::File::createLegalFileName (presetName)
+                            + PresetManager::presetFileExtension)
+            .replaceWithText (juce::JSON::toString (juce::var (preset), false));
+
+        REQUIRE (written);
+    }
+
+    bool brandingContainsUserPreset (const std::vector<PresetManager::PresetEntry>& entries,
+                             const juce::String& name)
+    {
+        return std::any_of (entries.begin(), entries.end(),
+                            [&name] (const PresetManager::PresetEntry& entry)
+                            { return entry.name == name && ! entry.isFactory; });
+    }
+
+    juce::String brandingCategoryOf (const std::vector<PresetManager::PresetEntry>& entries,
+                             const juce::String& name)
+    {
+        for (auto& entry : entries)
+            if (entry.name == name)
+                return entry.category;
+
+        return {};
+    }
+}
+
+TEST_CASE ("PresetManager: a preset saved under the legacy manufacturer folder still loads", "[presets][branding]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory legacyDirectory;
+    ScopedTestDirectory currentDirectory;
+
+    auto config = makeIsolatedConfig (currentDirectory.dir);
+    config.legacyManufacturerName = "Yves Vogl";
+    config.legacyUserPresetsDirectoryOverrideForTests = legacyDirectory.dir;
+
+    writeBrandingLegacyPresetFile (legacyDirectory.dir, "Legacy Preset", "User", config.pluginId);
+
+    PresetManager manager (processor.apvts, config, makeTestFactoryPresetAssets());
+
+    REQUIRE (brandingContainsUserPreset (manager.getAllPresets(), "Legacy Preset"));
+    REQUIRE (manager.loadPreset ("Legacy Preset"));
+    REQUIRE (manager.getCurrentPresetName() == juce::String ("Legacy Preset"));
+    REQUIRE_FALSE (manager.isCurrentPresetFactory());
+
+    const auto fileName = juce::String ("Legacy Preset") + PresetManager::presetFileExtension;
+
+    // Copied, not moved: an older build of this plugin - or a downgrade - still
+    // finds its own presets exactly where it left them.
+    REQUIRE (legacyDirectory.dir.getChildFile (fileName).existsAsFile());
+    REQUIRE (currentDirectory.dir.getChildFile (fileName).existsAsFile());
+}
+
+TEST_CASE ("PresetManager: the legacy migration never overwrites a preset already in the new folder", "[presets][branding]")
+{
+    TestProcessor processor;
+    processor.prepareToPlay (48000.0, 512);
+
+    ScopedTestDirectory legacyDirectory;
+    ScopedTestDirectory currentDirectory;
+
+    auto config = makeIsolatedConfig (currentDirectory.dir);
+    config.legacyManufacturerName = "Yves Vogl";
+    config.legacyUserPresetsDirectoryOverrideForTests = legacyDirectory.dir;
+
+    writeBrandingLegacyPresetFile (legacyDirectory.dir, "Shared Name", "From Legacy", config.pluginId);
+    writeBrandingLegacyPresetFile (currentDirectory.dir, "Shared Name", "From Current", config.pluginId);
+
+    PresetManager manager (processor.apvts, config, makeTestFactoryPresetAssets());
+
+    REQUIRE (brandingCategoryOf (manager.getAllPresets(), "Shared Name") == juce::String ("From Current"));
+
+    // Idempotent: constructing a second manager over the same pair of folders
+    // must not suddenly prefer the legacy copy either.
+    PresetManager second (processor.apvts, config, makeTestFactoryPresetAssets());
+    REQUIRE (brandingCategoryOf (second.getAllPresets(), "Shared Name") == juce::String ("From Current"));
+}
+
+TEST_CASE ("PresetManager: overriding only the current preset directory disables the legacy lookup", "[presets][branding]")
+{
+    ScopedTestDirectory currentDirectory;
+
+    auto config = makeIsolatedConfig (currentDirectory.dir);
+    config.legacyManufacturerName = "Yves Vogl";
+
+    // Without this, a test that redirects only the current directory would read
+    // - and copy from - the real presets of whoever is running the suite.
+    REQUIRE (PresetManager::getLegacyUserPresetsDirectory (config) == juce::File());
+}
+
+TEST_CASE ("PresetManager: current and legacy preset folders follow the platform convention", "[presets][branding]")
+{
+    PresetManagerConfig config;
+    config.pluginName = "CommonTest";
+    config.manufacturerName = "Basilica Audio";
+    config.legacyManufacturerName = "Yves Vogl";
+
+    const auto current = PresetManager::getUserPresetsDirectory (config);
+    const auto legacy = PresetManager::getLegacyUserPresetsDirectory (config);
+
+   #if JUCE_MAC
+    const auto presetsRoot = juce::File::getSpecialLocation (juce::File::userHomeDirectory)
+                                 .getChildFile ("Library")
+                                 .getChildFile ("Audio")
+                                 .getChildFile ("Presets");
+
+    REQUIRE (current == presetsRoot.getChildFile ("Basilica Audio").getChildFile ("CommonTest"));
+    REQUIRE (legacy == presetsRoot.getChildFile ("Yves Vogl").getChildFile ("CommonTest"));
+   #else
+    const auto applicationData = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+
+    REQUIRE (current == applicationData.getChildFile ("Basilica Audio")
+                            .getChildFile ("CommonTest").getChildFile ("Presets"));
+    REQUIRE (legacy == applicationData.getChildFile ("Yves Vogl")
+                            .getChildFile ("CommonTest").getChildFile ("Presets"));
+   #endif
+
+    // The two are the same path shape and differ only in the manufacturer
+    // component - which is what makes "copy from legacy to current" a rename of
+    // one folder rather than a move between two unrelated layouts.
+    REQUIRE (current != legacy);
+    REQUIRE (current.getFileName() == legacy.getFileName());
+}
+
+TEST_CASE ("PresetManager: an empty legacy manufacturer name disables the migration", "[presets][branding]")
+{
+    PresetManagerConfig config;
+    config.pluginName = "CommonTest";
+    config.manufacturerName = "Basilica Audio";
+
+    REQUIRE (PresetManager::getLegacyUserPresetsDirectory (config) == juce::File());
+
+    // And so does a legacy name that has already caught up with the current one,
+    // so re-running a completed rename is a no-op rather than a self-copy.
+    config.legacyManufacturerName = "Basilica Audio";
+    REQUIRE (PresetManager::getLegacyUserPresetsDirectory (config) == juce::File());
+}

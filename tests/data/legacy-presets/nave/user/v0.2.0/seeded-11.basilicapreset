@@ -1,0 +1,15 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.nave",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus seeded-11",
+  "category": "Init",
+  "parameters": {
+    "loCut": 48.534961700439453,
+    "hiCut": 3778.66357421875,
+    "irBlend": 35.100002288818359,
+    "micDistance": 7.5,
+    "mix": 71.5,
+    "level": 16.639999389648438
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.overture",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "tight": 400.0,
+    "drive": 40.0,
+    "biteAmount": 100.0,
+    "kneeSoften": 100.0,
+    "asymmetryAmount": 100.0,
+    "biteTilt": 100.0,
+    "level": 23.999998092651367,
+    "mix": 100.0,
+    "bypass": 1.0,
+    "voicing": 3.0,
+    "oversampling": 2.0,
+    "gate": 1.0,
+    "gateThreshold": -20.0,
+    "gateRelease": 2.0,
+    "kneeResponse": 1.0,
+    "clipQuality": 1.0
+  }
+}

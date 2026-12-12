@@ -1,0 +1,27 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.firmament",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "width": 0.0,
+    "bassMonoFreq": 0.0,
+    "output": -24.0,
+    "lowWidth": 0.0,
+    "autoMonoSafety": 0.0,
+    "haasEnabled": 0.0,
+    "haasTimeMs": 0.0,
+    "autoMonoSafetyFloorDb": -24.0,
+    "autoMonoSafetyMultiband": 0.0,
+    "decorrelateEnabled": 0.0,
+    "decorrelateAmount": 0.0,
+    "decorrelateMode": 0.0,
+    "bassMonoMode": 0.0,
+    "highSplitFreq": 0.0,
+    "highWidth": 0.0,
+    "safetyMode": 0.0,
+    "widthComp": 0.0,
+    "monoAudition": 0.0
+  }
+}

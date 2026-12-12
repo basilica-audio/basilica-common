@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.apotheosis",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "inputGain": 24.0,
+    "ceiling": -2.682209014892578e-7,
+    "release": 1000.0,
+    "lookahead": 20.0,
+    "releaseCurve": 2.0,
+    "dither": 2.0,
+    "clipMix": 100.0,
+    "attack": 50.0,
+    "autoRelease": 100.0,
+    "stereoLink": 100.0,
+    "ditherShape": 1.0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.silentium",
+  "pluginVersion": "0.2.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "threshold": -1.788139343261719e-6,
+    "attack": 50.0,
+    "hold": 250.0,
+    "release": 500.0,
+    "range": -1.788139343261719e-6,
+    "lookahead": 20.0,
+    "scHighpass": 500.0,
+    "scLowpass": 16000.0,
+    "knee": 24.0,
+    "duck": 1.0,
+    "listen": 1.0
+  }
+}

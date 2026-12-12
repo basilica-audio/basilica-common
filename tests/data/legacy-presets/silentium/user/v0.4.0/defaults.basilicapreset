@@ -1,0 +1,26 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.silentium",
+  "pluginVersion": "0.4.0",
+  "name": "Corpus defaults",
+  "category": "Init",
+  "parameters": {
+    "threshold": -40.0,
+    "attack": 1.0,
+    "hold": 20.0,
+    "release": 80.0,
+    "range": -60.0,
+    "lookahead": 5.0,
+    "scHighpass": 80.0,
+    "scLowpass": 16000.0,
+    "knee": 0.0,
+    "duck": 0.0,
+    "listen": 0.0,
+    "ratio": 20.0,
+    "hysteresis": 3.0,
+    "detector": 0.0,
+    "scSlope": 0.0,
+    "smoothOpen": 0.0,
+    "releaseShape": 0.0
+  }
+}

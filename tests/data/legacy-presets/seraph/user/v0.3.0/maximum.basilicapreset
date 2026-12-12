@@ -1,0 +1,28 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.seraph",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus maximum",
+  "category": "Master",
+  "parameters": {
+    "deEss": 100.0,
+    "deEssFreq": 11999.9990234375,
+    "deEssListen": 1.0,
+    "deEssWidth": 100.0,
+    "air": 9.0,
+    "comp": 100.0,
+    "double": 100.0,
+    "doubleDetune": 50.0,
+    "doubleWidth": 100.0,
+    "mix": 100.0,
+    "output": 23.999998092651367,
+    "doubleMode": 2.0,
+    "doubleHumanize": 100.0,
+    "doubleFormant": 1.0,
+    "deEssLink": 1.0,
+    "deEssKnee": 12.0,
+    "deEssLookahead": 2.0,
+    "airFreq": 2.0,
+    "compLink": 1.0
+  }
+}

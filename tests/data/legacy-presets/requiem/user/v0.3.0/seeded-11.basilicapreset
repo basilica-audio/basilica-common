@@ -1,0 +1,31 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus seeded-11",
+  "category": "Init",
+  "parameters": {
+    "decay": 0.430000007152557,
+    "preDelay": 69.099998474121094,
+    "damping": 1827.31494140625,
+    "width": 15.0,
+    "mix": 71.5,
+    "output": 16.639999389648438,
+    "space": 0.0,
+    "earlyLateBalance": 71.800003051757812,
+    "modulation": 10.40000057220459,
+    "freeze": 0.0,
+    "size": 78.800003051757812,
+    "bassDecay": 65.599998474121094,
+    "engineMode": 1.0,
+    "tailModMode": 1.0,
+    "tailModDepth": 51.799999237060547,
+    "tailModRate": 158.900009155273438,
+    "bloomAmount": 39.200000762939453,
+    "lowCut": 181.462615966796875,
+    "highCut": 7407.41748046875,
+    "duckAmount": 39.900001525878906,
+    "duckAttack": 1.200000047683716,
+    "duckRelease": 826.20001220703125
+  }
+}

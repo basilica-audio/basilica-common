@@ -1,0 +1,31 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.requiem",
+  "pluginVersion": "0.3.0",
+  "name": "Corpus minimum",
+  "category": "Bass",
+  "parameters": {
+    "decay": 0.100000001490116,
+    "preDelay": 0.0,
+    "damping": 500.000091552734375,
+    "width": 0.0,
+    "mix": 0.0,
+    "output": -24.0,
+    "space": 0.0,
+    "earlyLateBalance": 0.0,
+    "modulation": 0.0,
+    "freeze": 0.0,
+    "size": 0.0,
+    "bassDecay": 25.0,
+    "engineMode": 0.0,
+    "tailModMode": 0.0,
+    "tailModDepth": 0.0,
+    "tailModRate": 25.0,
+    "bloomAmount": 0.0,
+    "lowCut": 20.000001907348633,
+    "highCut": 1000.0,
+    "duckAmount": 0.0,
+    "duckAttack": 1.0,
+    "duckRelease": 50.0
+  }
+}

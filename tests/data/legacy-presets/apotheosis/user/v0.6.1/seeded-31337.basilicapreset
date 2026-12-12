@@ -1,0 +1,27 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.apotheosis",
+  "pluginVersion": "0.6.1",
+  "name": "Corpus seeded-31337",
+  "category": "Init",
+  "parameters": {
+    "inputGain": 1.709999680519104,
+    "ceiling": -4.050000190734863,
+    "release": 79.732528686523438,
+    "lookahead": 13.029999732971191,
+    "releaseCurve": 1.0,
+    "dither": 1.0,
+    "clipMix": 75.1199951171875,
+    "attack": 6.269999980926514,
+    "autoRelease": 11.389999389648438,
+    "stereoLink": 84.519996643066406,
+    "ditherShape": 0.0,
+    "limitStyle": 3.0,
+    "oversampling": 1.0,
+    "osPhase": 1.0,
+    "tpGuard": 0.0,
+    "noiseShaping": 1.0,
+    "deltaListen": 0.0,
+    "unityGainMonitor": 1.0
+  }
+}

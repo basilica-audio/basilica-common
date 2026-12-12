@@ -1,0 +1,26 @@
+{
+  "format": "basilica-preset-1",
+  "plugin": "com.yvesvogl.nave",
+  "pluginVersion": "0.3.1",
+  "name": "Corpus seeded-2027",
+  "category": "Init",
+  "parameters": {
+    "loCut": 21.661741256713867,
+    "hiCut": 2729.78759765625,
+    "irBlend": 72.300003051757812,
+    "micDistance": 70.0,
+    "mix": 31.100000381469727,
+    "level": -12.880000114440918,
+    "blendMode": 0.0,
+    "alignMode": 1.0,
+    "irBTrim": 8.319999694824219,
+    "irBPolarity": 0.0,
+    "irBDelay": -0.010000111535192,
+    "irGainMode": 1.0,
+    "irAMinPhase": 1.0,
+    "irBMinPhase": 0.0,
+    "distanceAir": 1.0,
+    "loCutSlope": 0.0,
+    "hiCutSlope": 0.0
+  }
+}
