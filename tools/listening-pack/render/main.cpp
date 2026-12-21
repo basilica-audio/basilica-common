@@ -80,8 +80,20 @@ juce::String applyState (juce::AudioPluginInstance& plugin, const juce::File& pr
     }
 
     // Nave's state properties.
-    if (irA != juce::File()) inner->setAttribute ("irFilePath", irA.getFullPathName());
-    if (irB != juce::File()) inner->setAttribute ("irFilePathB", irB.getFullPathName());
+    // Embedded audio wins over a path, so drop what a default instance embeds.
+    if (irA != juce::File())
+    {
+        inner->removeAttribute ("base64:irAudioA");
+        inner->setAttribute ("irFilePath", irA.getFullPathName());
+    }
+    if (irB != juce::File())
+    {
+        inner->removeAttribute ("base64:irAudioB");
+        inner->setAttribute ("irFilePathB", irB.getFullPathName());
+    }
+
+    if (std::getenv ("RENDER_DEBUG") != nullptr)
+        std::fprintf (stderr, "%s\n", inner->toString().toRawUTF8());
 
     juce::MemoryBlock rebuilt;
     juce::AudioProcessor::copyXmlToBinary (*inner, rebuilt);
@@ -95,6 +107,51 @@ juce::String applyState (juce::AudioPluginInstance& plugin, const juce::File& pr
     juce::MemoryBlock result;
     juce::AudioProcessor::copyXmlToBinary (*outer, result);
     plugin.setStateInformation (result.getData(), (int) result.getSize());
+
+    // Also drive the parameters through the host API, the way a DAW does: some
+    // plug-ins only react to parameter changes, not to a replaced state.
+    if (preset != juce::File())
+    {
+        const auto json = juce::JSON::parse (preset);
+        int mapped = 0;
+        for (const auto& property : json["parameters"].getDynamicObject()->getProperties())
+        {
+            const auto id = property.name.toString();
+            const juce::StringArray candidates { juce::String (id.hashCode()),
+                                                 juce::String ((juce::uint32) id.hashCode()),
+                                                 juce::String (id.hashCode() & 0x7fffffff) };
+            for (auto* parameter : plugin.getParameters())
+                if (auto* hosted = dynamic_cast<juce::HostedAudioProcessorParameter*> (parameter);
+                    hosted != nullptr && candidates.contains (hosted->getParameterID()))
+                {
+                    const double raw = (double) property.value;
+                    const float normalised = parameter->isDiscrete() && parameter->getNumSteps() > 1
+                                                 ? (float) (raw / (parameter->getNumSteps() - 1))
+                                                 : parameter->getValueForText (juce::String (raw));
+                    parameter->setValue (juce::jlimit (0.0f, 1.0f, normalised));
+                    ++mapped;
+                    break;
+                }
+        }
+        std::fprintf (stderr, "mapped %d parameters\n", mapped);
+    }
+
+    if (std::getenv ("RENDER_DEBUG") != nullptr)
+    {
+        juce::MemoryBlock again;
+        plugin.getStateInformation (again);
+        if (auto readBack = juce::AudioProcessor::getXmlFromBinary (again.getData(), (int) again.getSize()))
+            if (auto* comp = readBack->getChildByName ("IComponent"))
+            {
+                juce::MemoryBlock raw2;
+                raw2.fromBase64Encoding (comp->getAllSubText());
+                if (auto x = juce::AudioProcessor::getXmlFromBinary (raw2.getData(), (int) raw2.getSize()))
+                    std::fprintf (stderr, "READBACK %s\n", x->toString().toRawUTF8());
+            }
+        for (auto* p : plugin.getParameters())
+            std::fprintf (stderr, "P %s %s = %f\n", p->getName (40).toRawUTF8(),
+                          dynamic_cast<juce::HostedAudioProcessorParameter*> (p)->getParameterID().toRawUTF8(), p->getValue());
+    }
     return {};
 }
 } // namespace
@@ -148,7 +205,7 @@ int main (int argc, char** argv)
 
     // Let message-thread reconfiguration and IR loading finish, then re-prepare
     // so parameter smoothers start at their target values.
-    pump (1500);
+    pump (std::getenv ("RENDER_SETTLE_MS") != nullptr ? juce::String (std::getenv ("RENDER_SETTLE_MS")).getIntValue() : 1500);
     plugin->releaseResources();
     plugin->prepareToPlay (sampleRate, blockSize);
     pump (500);

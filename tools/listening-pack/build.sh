@@ -10,7 +10,7 @@ export CPM_SOURCE_CACHE="$HOME/.cache/CPM"
 wait_for_quiet() {
     while :; do
         load=$(sysctl -n vm.loadavg | awk '{print int($2)}')
-        if [ "$load" -lt 10 ] && ! pgrep -x 'cmake|ninja' >/dev/null; then break; fi
+        if [ "$load" -lt 16 ] && ! pgrep -x 'cmake|ninja' >/dev/null; then break; fi
         sleep 60
     done
 }
@@ -25,7 +25,7 @@ for name in "$@"; do
     echo "== $name $(date)"
     cmake -S "$src" -B "$WORK/build-$name" -G Ninja -DCMAKE_BUILD_TYPE=Release >"$WORK/$name.configure.log"
     wait_for_quiet
-    cmake --build "$WORK/build-$name" --target "${product}_VST3" "${product}_AU" -j 6 >"$WORK/$name.build.log"
+    cmake --build "$WORK/build-$name" --target "${product}_VST3" "${product}_AU" -j 2 >"$WORK/$name.build.log"
     art="$WORK/build-$name/${product}_artefacts/Release"
     ditto "$art/VST3/$product.vst3" "$DIST/VST3/$product.vst3"
     ditto "$art/AU/$product.component" "$DIST/Components/$product.component"
@@ -35,6 +35,6 @@ wait_for_quiet
 echo "== render $(date)"
 JUCE_DIR=$(ls -d "$CPM_SOURCE_CACHE"/juce/5a22)
 cmake -S "$DIST/tools/render" -B "$WORK/build-render" -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_DIR="$JUCE_DIR" >"$WORK/render.configure.log"
-cmake --build "$WORK/build-render" -j 6 >"$WORK/render.build.log"
+cmake --build "$WORK/build-render" -j 2 >"$WORK/render.build.log"
 cp "$WORK/build-render/render_artefacts/Release/render" "$DIST/tools/render-bin"
 echo "BUILD DONE $(date)"
